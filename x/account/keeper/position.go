@@ -117,15 +117,14 @@ func (k Keeper) IterateAccountPositions(
 
 // openPosition persists `post` as a freshly opened position. Caller
 // MUST guarantee pre.BaseSize == 0 and post.BaseSize != 0; this
-// primitive does not re-check. Allocates position_id, stamps
-// CreatedAt, emits EventPositionOpened.
+// primitive does not re-check. Allocates position_id, emits
+// EventPositionOpened.
 func (k Keeper) openPosition(ctx context.Context, post types.AccountPosition) (types.AccountPosition, error) {
 	id, err := k.NextPositionIndex.Next(ctx)
 	if err != nil {
 		return types.AccountPosition{}, err
 	}
 	post.PositionId = id
-	post.CreatedAt = sdk.UnwrapSDKContext(ctx).BlockTime().UnixMilli()
 	post.NormalizeIntFields()
 	if err := k.setPosition(ctx, post); err != nil {
 		return types.AccountPosition{}, err
@@ -142,9 +141,6 @@ func (k Keeper) openPosition(ctx context.Context, post types.AccountPosition) (t
 // EventPositionUpdated.
 func (k Keeper) mutatePosition(ctx context.Context, pre, post types.AccountPosition) (types.AccountPosition, error) {
 	post.PositionId = pre.PositionId
-	if post.CreatedAt == 0 {
-		post.CreatedAt = pre.CreatedAt
-	}
 	post.NormalizeIntFields()
 	if err := k.setPosition(ctx, post); err != nil {
 		return types.AccountPosition{}, err
@@ -232,8 +228,7 @@ func (k Keeper) ApplyFill(
 	// openAt opens a new lifeline by inheriting MarginMode / IMF /
 	// AllocatedMargin from `source` and stamping in the post-fill
 	// BaseSize / EntryQuote + the new funding boundary. openPosition
-	// itself overwrites PositionId and CreatedAt, so we don't bother
-	// zeroing them here.
+	// overwrites PositionId.
 	openAt := func(source types.AccountPosition) (types.AccountPosition, error) {
 		post := source
 		post.AccountIndex = accIdx

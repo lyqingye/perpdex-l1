@@ -132,7 +132,6 @@ message AccountPosition {
   ];
   int64 total_order_count = 9;
   int64 total_position_tied_order_count = 10;
-  int64 created_at = 11;
   // position_id is the chain-allocated unique identifier of the position
   // lifetime. 0 means the row is a "leverage-only" config (no open
   // position yet). A non-zero id is assigned on open, stable through all

@@ -98,7 +98,7 @@ error` 闭包** —— 所有字段级写入都封装在 `x/account` 内部：
 
 | primitive | 责任 |
 |------|------|
-| `openPosition(post)` | 分配 `position_id`、stamp `CreatedAt`、`setPosition`、emit `EventPositionOpened` |
+| `openPosition(post)` | 分配 `position_id`、`setPosition`、emit `EventPositionOpened` |
 | `mutatePosition(pre, post)` | 保留 `position_id`、`setPosition`、emit `EventPositionUpdated` |
 | `closePosition(pre)` | 按杠杆决定 remove 还是保留为 leverage-only、emit `EventPositionClosed`、返回 pre-close 快照 |
 
@@ -165,7 +165,8 @@ message EventPositionOpened {
 
 - `position.position_id != 0`，且全网历史 ID 唯一。
 - `position.base_size != 0`。
-- `position.created_at` 等于该事件所在块的 `BlockTime` 毫秒。
+- 开仓时间由 indexer 从该事件所在块的 `BlockTime` 推导（链上不再持久化
+  `created_at`）。
 - 紧邻这条事件的 `EventOrderFilled` 中相应一侧的 `*_position_id` 等于
   `position.position_id`（taker 与 maker 各自独立判断）。
 

@@ -132,8 +132,8 @@ func (m *EventAccountAssetUpdated) GetAccountAsset() AccountAsset {
 
 // EventPositionOpened is emitted by Keeper.ApplyFill on the open and
 // flip-residual transitions. `position` carries the freshly persisted
-// row, including the new chain-allocated `position_id` (>= 1) and the
-// stamped `created_at`.
+// row, including the new chain-allocated `position_id` (>= 1). Indexers
+// derive open time from the enclosing block.
 type EventPositionOpened struct {
 	Position AccountPosition `protobuf:"bytes,1,opt,name=position,proto3" json:"position"`
 }
